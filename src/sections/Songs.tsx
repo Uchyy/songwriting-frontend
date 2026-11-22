@@ -57,7 +57,7 @@ export default function SongSection() {
       <div className="mx-auto max-w-7xl">
 
         {/* Section heading */}
-        <div className="mb-10 flex items-end justify-between">
+        <div className="mb-2 flex items-end justify-between">
           <div>
             <span className="font-label text-sm tracking-[0.2em] text-gold-muted">
               THE COLLECTION
@@ -78,6 +78,23 @@ export default function SongSection() {
             </span>
           )}
         </div>
+
+        {/* A Note on the Music */}
+        <section className="bg-white py-2 mb-10">
+          <div className=" w-full">
+            <span className="font-label text-xs uppercase tracking-[0.2em] text-gold-muted">
+              A NOTE ON THE MUSIC
+            </span>
+
+            <p className="mt-4 w-full font-body text-sm leading-relaxed text-espresso-light">
+              All lyrics and melodies are my original work, and the demos
+              feature my own recorded vocals. I use Suno to help develop
+              these recordings into musical demos and explore their
+              arrangements. Some recordings are original voice demos
+              made before Suno existed.
+            </p>
+          </div>
+        </section>
 
         {/* Loading */}
         {loading && (
@@ -100,6 +117,8 @@ export default function SongSection() {
           </p>
         )}
 
+        
+
         {/* Songs */}
         {!loading && !error && songs.length > 0 && (
           <HorizontalCarousel className="px-2">
@@ -108,8 +127,7 @@ export default function SongSection() {
                 key={song.id}
                 title={song.title}
                 subtitle={song.description}
-                image={song.artwork}
-              >
+                image={song.artwork}>
                 <div className="flex h-full w-full flex-col overflow-y-auto p-2">
 
                   {/* Audio */}
@@ -145,8 +163,7 @@ export default function SongSection() {
                       href={song.externalLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition hover:bg-gold-muted"
-                    >
+                      className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition hover:bg-gold-muted">
                       Listen on Suno ↗
                     </a>
                   )}
