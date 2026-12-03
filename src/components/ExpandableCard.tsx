@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+
+import { useEffect, useId, useRef, useState, useCallback, type ReactNode,} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { createPortal } from "react-dom";
 
@@ -13,26 +8,37 @@ interface ExpandableCardProps {
   subtitle?: string;
   image: string;
   children: ReactNode;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-function ExpandableCard({
-  title,
-  subtitle,
-  image,
-  children,
-}: ExpandableCardProps) {
-  const [isOpen, setIsOpen] = useState(false);
+function ExpandableCard({ title, subtitle, image, children, isOpen, onClose}: ExpandableCardProps) {
 
   const id = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
 
+  const [internalOpen, setInternalOpen] = useState(false);
+  const dialogIsOpen = internalOpen || !!isOpen;
+
+
+
+  const closeDialog = useCallback(() => {
+    setInternalOpen(false);
+    onClose?.();
+  }, [onClose]);
+
+  // Always points at the latest closeDialog without being an effect dependency
+  const closeDialogRef = useRef(closeDialog);
   useEffect(() => {
-    if (!isOpen) return;
+    closeDialogRef.current = closeDialog;
+  }, [closeDialog]);
+
+  useEffect(() => {
+    if (!dialogIsOpen) return;
 
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
@@ -43,8 +49,7 @@ function ExpandableCard({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        setIsOpen(false);
-        return;
+        closeDialogRef.current();   // <-- use the ref
       }
 
       if (event.key === "Tab") {
@@ -61,7 +66,10 @@ function ExpandableCard({
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
           event.preventDefault();
           first.focus();
         }
@@ -73,24 +81,21 @@ function ExpandableCard({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-
       previousFocus?.focus();
     };
-  }, [isOpen]);
+  }, [dialogIsOpen]);   
 
   return (
     <>
       {/* Card trigger */}
       <motion.button
-        ref={triggerRef}
         type="button"
         layoutId={`card-${id}`}
-        onClick={() => setIsOpen(true)}
+        onClick={() => setInternalOpen(true)}
         aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? `${id}-dialog` : undefined}
-        className="relative w-full overflow-hidden rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
-      >
+        aria-expanded={dialogIsOpen}
+        aria-controls={dialogIsOpen ? `${id}-dialog` : undefined}
+        className="relative w-full overflow-hidden rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold" >
         <img
           src={image}
           alt=""
@@ -114,7 +119,7 @@ function ExpandableCard({
       {/* Expanded dialog */}
       {createPortal(
         <AnimatePresence>
-          {isOpen && (
+          {dialogIsOpen && (
             <>
               {/* Backdrop */}
               <motion.button
@@ -123,12 +128,12 @@ function ExpandableCard({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setIsOpen(false)}
+                onClick={closeDialog}
                 className="fixed inset-0 z-50 cursor-default bg-black/60"
               />
 
               {/* Dialog container */}
-              <div className="no-scrollbar fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
+              <div className="no-scrollbar pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
                 <motion.div
                   ref={dialogRef}
                   id={`${id}-dialog`}
@@ -138,16 +143,15 @@ function ExpandableCard({
                   aria-describedby={subtitle ? descriptionId : undefined}
                   tabIndex={-1}
                   layoutId={`card-${id}`}
-                  className="relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl bg-ivory shadow-xl focus:outline-none"
-                >
+                  className="pointer-events-auto relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl bg-ivory shadow-xl focus:outline-none">
+
                   {/* Close button */}
                   <button
                     ref={closeRef}
                     type="button"
-                    onClick={() => setIsOpen(false)}
+                    onClick={closeDialog}
                     aria-label="Close dialog"
-                    className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-espresso transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  >
+                    className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-espresso transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
                     <span aria-hidden="true">✕</span>
                   </button>
 

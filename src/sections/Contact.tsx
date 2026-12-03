@@ -1,24 +1,58 @@
+
 import { Camera, Mail, Music2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ExpandableCard from "../components/ExpandableCard";
 import heroImage from "../assets/hero.png";
 import { submitEnquiry } from "../api.ts/EnquiryService";
 
-function Contact() {
+interface ContactProps {
+  initialSubject?: string;
+  isOpen?: boolean;
+  scrollToContact?: boolean;
+  onClose?: () => void;
+  onScrolled?: () => void
+}
+
+function Contact({  initialSubject = "",  isOpen = false,  scrollToContact = false, onClose, onScrolled }: ContactProps) {
+  const contactRef = useRef<HTMLElement>(null);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [enquiry, setEnquiry] = useState("");
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(initialSubject);
+
+
+  // Update subject when a song enquiry is selected
+  useEffect(() => {
+    setSubject(initialSubject);
+  }, [initialSubject]);
+
+
+
+  // Contact
+  useEffect(() => {
+    if (scrollToContact) {
+      contactRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      onScrolled?.();
+    }
+  }, [scrollToContact, onScrolled]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
-      await submitEnquiry({ name, email, subject, message: enquiry });
+      await submitEnquiry({
+        name,
+        email,
+        subject,
+        message: enquiry,
+      });
+
       setName("");
       setEmail("");
-      setSubject("");
+      setSubject(initialSubject);
       setEnquiry("");
+      onClose?.();  
 
       alert("Thank you! Your enquiry has been sent.");
     } catch (error) {
@@ -46,7 +80,10 @@ function Contact() {
   ];
 
   return (
-    <section id="contact" className="bg-ivory px-6 py-24">
+    <section
+      ref={contactRef}
+      id="contact"
+      className="bg-ivory px-6 py-24">
       <div className="mx-auto max-w-7xl">
 
         {/* Heading */}
@@ -89,7 +126,8 @@ function Contact() {
                   rel="noopener noreferrer"
                   aria-label={social.name}
                   title={social.name}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-beige text-espresso transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-gold">
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-beige text-espresso transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-gold"
+                >
                   <social.icon size={19} strokeWidth={1.6} />
                 </a>
               ))}
@@ -101,13 +139,15 @@ function Contact() {
                 rel="noopener noreferrer"
                 aria-label="TikTok"
                 title="TikTok"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-beige text-espresso transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-gold">
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-beige text-espresso transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-gold"
+              >
                 <svg
                   viewBox="0 0 24 24"
                   width="19"
                   height="19"
                   fill="currentColor"
-                  aria-hidden="true">
+                  aria-hidden="true"
+                >
                   <path d="M19.6 7.1a4.8 4.8 0 0 1-3.4-4.6h-3.8v14.2a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .8.1v-3.9a7 7 0 1 0 5.8 6.8V9.7a8.5 8.5 0 0 0 5 1.6V7.5a4.8 4.8 0 0 1-1.6-.4Z" />
                 </svg>
               </a>
@@ -118,7 +158,9 @@ function Contact() {
           <ExpandableCard
             title="Send an enquiry"
             subtitle="Have a project or idea in mind? Let's talk."
-            image={heroImage}>
+            image={heroImage}
+            isOpen={isOpen}
+            onClose={() => onClose?.()}>
             <form onSubmit={handleSubmit} className="space-y-5">
 
               <div>
@@ -141,7 +183,8 @@ function Contact() {
               <div>
                 <label
                   htmlFor="name"
-                  className="mb-2 block font-label text-sm text-espresso">
+                  className="mb-2 block font-label text-sm text-espresso"
+                >
                   Your name
                 </label>
 
@@ -158,7 +201,8 @@ function Contact() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block font-label text-sm text-espresso">
+                  className="mb-2 block font-label text-sm text-espresso"
+                >
                   Email address
                 </label>
 
@@ -175,7 +219,8 @@ function Contact() {
               <div>
                 <label
                   htmlFor="enquiry"
-                  className="mb-2 block font-label text-sm text-espresso">
+                  className="mb-2 block font-label text-sm text-espresso"
+                >
                   Your enquiry
                 </label>
 
@@ -191,14 +236,13 @@ function Contact() {
 
               <button
                 type="submit"
-                className="rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition hover:bg-gold-muted">
+                className="rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition hover:bg-gold-muted"
+              >
                 Send enquiry
               </button>
             </form>
           </ExpandableCard>
         </div>
-
-
       </div>
     </section>
   );

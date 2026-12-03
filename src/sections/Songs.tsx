@@ -8,8 +8,14 @@ import HorizontalCarousel from "../components/HorizontalCarousel";
 
 import type { Song } from "../models/Song";
 import { apiRequest } from "../api.ts/service";
+import SoundCloudEmbed2 from "../components/SoundCloudEmbed2";
+import Contact from "./Contact";
 
-export default function SongSection() {
+interface SongSectionProps {
+  onEnquire: (songTitle: string) => void;
+}
+
+export default function SongSection({ onEnquire }: SongSectionProps) {
   const [songs, setSongs] = useState<Song[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -117,100 +123,116 @@ export default function SongSection() {
           </p>
         )}
 
-        
-
         {/* Songs */}
         {!loading && !error && songs.length > 0 && (
           <HorizontalCarousel className="px-2">
             {songs.map(song => (
-              <ExpandableCard
-                key={song.id}
-                title={song.title}
-                subtitle={song.description}
-                image={song.artwork}>
-                <div className="flex h-full w-full flex-col overflow-y-auto p-2">
+              <div key={song.id} className="rounded-lg border border-beige bg-ivory flex flex-col ">
 
-                  {/* Audio */}
-                  {song.media?.length > 0 && (
-                    <section className="mt-3">
-                      <h3 className="mb-4 font-display text-xl font-bold text-espresso">
-                        Listen
-                      </h3>
+                <ExpandableCard
+                  key={song.id}
+                  title={song.title}
+                  subtitle={song.description}
+                  image={song.artwork}>
+                  <div className="flex h-full w-full flex-col overflow-y-auto p-2">
 
-                      <div className="space-y-4">
-                        {song.media.map(item => (
-                          <div key={item.id}>
-                            <p className="mb-2 font-label text-xs uppercase tracking-wider text-gold-muted font-bold">
-                              {item.label} - {item.mediaType}
-                            </p>
+                    {/* Audio */}
+                    {song.media?.length > 0 && (
+                      <section className="mt-3">
+                        <h3 className="mb-4 font-display text-xl font-bold text-espresso">
+                          Listen
+                        </h3>
 
-                            <audio
-                              controls
-                              preload="none"
-                              className="w-full">
-                              <source src={item.audioUrl} />
-                              Your browser does not support audio playback.
-                            </audio>
-                          </div>
+                        <div className="space-y-4">
+                          {song.media.map(item => (
+                            <div key={item.id}>
+                              <p className="mb-2 font-label text-xs uppercase tracking-wider text-gold-muted font-bold">
+                                {item.label} - {item.mediaType}
+                              </p>
+
+                              <audio
+                                controls
+                                preload="none"
+                                className="w-full">
+                                <source src={item.audioUrl} />
+                                Your browser does not support audio playback.
+                              </audio>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* External link */}
+                    {song.externalLink && (
+                      <a
+                        href={song.externalLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition hover:bg-gold-muted">
+                        Listen on Suno ↗
+                      </a>
+                    )}
+
+                    {/* Story */}
+                    {song.story && (
+                      <LyricsAccordion lyrics={song.story} title="The Story" />
+                    )}
+
+                    {/* Diary */}
+                    {song.diary && song.diary.length > 0 && (
+                      <section className="mt-4 space-y-3">
+                        {song.diary.map((entry, index) => (
+                          <p
+                            key={index}
+                            className="border-l-2 border-gold pl-4 font-body text-sm leading-relaxed text-espresso-light">
+                            {entry}
+                          </p>
+                        ))}
+                      </section>
+                    )}
+
+                    {/* Lyrics */}
+                    {song.lyrics && (
+                      <LyricsAccordion lyrics={song.lyrics} />
+                    )}
+
+                    {/* Genres */}
+                    {song.genre?.length > 0 && (
+                      <div className="mt-7 flex flex-wrap items-center gap-2">
+                        <span className="font-display text-lg font-bold text-espresso">
+                          Tags:
+                        </span>
+
+                        {song.genre.map(tag => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-beige px-3 py-1 font-label text-xs uppercase tracking-wider text-gold-muted"
+                          >
+                            {tag}
+                          </span>
                         ))}
                       </div>
-                    </section>
-                  )}
+                    )}
 
-                  {/* External link */}
-                  {song.externalLink && (
-                    <a
-                      href={song.externalLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition hover:bg-gold-muted">
-                      Listen on Suno ↗
-                    </a>
-                  )}
+                  </div>
+                </ExpandableCard>
+                <SoundCloudEmbed2 url={song.soundCloud} />
 
-                  {/* Story */}
-                  {song.story && (
-                    <LyricsAccordion lyrics={song.story} title="The Story" />
-                  )}
+                <div className="flex flex-row gap-4 border-t border-beige bg-ivory p-3">
+                    <span className="flex-start block p-2 font-display text-sm font-bold text-espresso">
+                      Interested in this song?
+                    </span>
+                    
+                    <button
+                       onClick={() => onEnquire(song.title)}
+                      className="flex flex-end items-center gap-2 rounded-full bg-gold px-6 py-3 font-body text-sm font-bold text-espresso transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold-muted">
+                      Enquire
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
 
-                  {/* Diary */}
-                  {song.diary && song.diary.length > 0 && (
-                    <section className="mt-4 space-y-3">
-                      {song.diary.map((entry, index) => (
-                        <p
-                          key={index}
-                          className="border-l-2 border-gold pl-4 font-body text-sm leading-relaxed text-espresso-light">
-                          {entry}
-                        </p>
-                      ))}
-                    </section>
-                  )}
-
-                  {/* Lyrics */}
-                  {song.lyrics && (
-                    <LyricsAccordion lyrics={song.lyrics} />
-                  )}
-
-                  {/* Genres */}
-                  {song.genre?.length > 0 && (
-                    <div className="mt-7 flex flex-wrap items-center gap-2">
-                      <span className="font-display text-lg font-bold text-espresso">
-                        Tags:
-                      </span>
-
-                      {song.genre.map(tag => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-beige px-3 py-1 font-label text-xs uppercase tracking-wider text-gold-muted"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                </div>
-              </ExpandableCard>
+              </div>
             ))}
           </HorizontalCarousel>
         )}

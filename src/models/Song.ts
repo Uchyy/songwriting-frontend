@@ -12,6 +12,7 @@ export interface Song {
 
   lyrics?: string;
   media: SongMedia[];
+  soundCloud: string | null;
 
   externalLink?: string;
   createdAt: string;
