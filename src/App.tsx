@@ -27,8 +27,12 @@ function App() {
 
       <main className="flex-1">
         <Hero />
+
         <SongSection onEnquire={handleSongEnquiry} />
+
         <About />
+
+        // Contact section is now handled by the Contact component, which is rendered below
         <Contact
           initialSubject={enquirySubject}
           isOpen={openEnquiry}
