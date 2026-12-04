@@ -9,7 +9,6 @@ import HorizontalCarousel from "../components/HorizontalCarousel";
 import type { Song } from "../models/Song";
 import { apiRequest } from "../api.ts/service";
 import SoundCloudEmbed2 from "../components/SoundCloudEmbed2";
-import Contact from "./Contact";
 
 interface SongSectionProps {
   onEnquire: (songTitle: string) => void;
