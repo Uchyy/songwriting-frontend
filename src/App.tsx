@@ -32,7 +32,6 @@ function App() {
 
         <About />
 
-        // Contact section is now handled by the Contact component, which is rendered below
         <Contact
           initialSubject={enquirySubject}
           isOpen={openEnquiry}
